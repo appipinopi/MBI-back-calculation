@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BMI逆算ツール</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background-color: #f9f9f9;
+      color: #333;
+    }
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      margin-top: 20px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #e8f4fc;
+      border-left: 4px solid #3498db;
+      border-radius: 4px;
+      display: none;
+    }
+    .error {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <h1>BMI逆算ツール</h1>
+  <div class="container">
+    <label for="bmi">BMI（例: 22）</label>
+    <input type="number" id="bmi" step="0.1" min="10" max="50" placeholder="例: 22">
+
+    <label for="mode">計算モード</label>
+    <select id="mode">
+      <option value="weight">身長 → 体重を求める</option>
+      <option value="height">体重 → 身長を求める</option>
+    </select>
+
+    <div id="input-field"></div>
+
+    <button onclick="calculate()">計算する</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const modeSelect = document.getElementById('mode');
+    const inputField = document.getElementById('input-field');
+
+    // モード切り替えで入力フィールドを変更
+    modeSelect.addEventListener('change', updateInputField);
+    updateInputField(); // 初期表示
+
+    function updateInputField() {
+      const mode = modeSelect.value;
+      if (mode === 'weight') {
+        inputField.innerHTML = `
+          <label for="height">身長（cm）</label>
+          <input type="number" id="height" step="0.1" min="100" max="250" placeholder="例: 170">
+        `;
+      } else {
+        inputField.innerHTML = `
+          <label for="weight">体重（kg）</label>
+          <input type="number" id="weight" step="0.1" min="30" max="200" placeholder="例: 60">
+        `;
+      }
+    }
+
+    function calculate() {
+      const bmi = parseFloat(document.getElementById('bmi').value);
+      const mode = modeSelect.value;
+      const resultDiv = document.getElementById('result');
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '';
+
+      if (isNaN(bmi) || bmi <= 0) {
+        resultDiv.innerHTML = '<span class="error">有効なBMIを入力してください。</span>';
+        return;
+      }
+
+      if (mode === 'weight') {
+        const heightCm = parseFloat(document.getElementById('height').value);
+        if (isNaN(heightCm) || heightCm <= 0) {
+          resultDiv.innerHTML = '<span class="error">有効な身長を入力してください。</span>';
+          return;
+        }
+        const weight = bmi * Math.pow(heightCm / 100, 2);
+        resultDiv.innerHTML = `目標体重: <strong>${weight.toFixed(1)} kg</strong>`;
+      } else {
+        const weightKg = parseFloat(document.getElementById('weight').value);
+        if (isNaN(weightKg) || weightKg <= 0) {
+          resultDiv.innerHTML = '<span class="error">有効な体重を入力してください。</span>';
+          return;
+        }
+        const height = 100 * Math.sqrt(weightKg / bmi);
+        resultDiv.innerHTML = `目標身長: <strong>${height.toFixed(1)} cm</strong>`;
+      }
+    }
+  </script>
+</body>
+</html>
